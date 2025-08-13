@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Ödemeler{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-6 rounded shadow">
+  <h2 class="text-2xl font-semibold mb-4">Premium</h2>
+  <p class="text-gray-600 mb-4">Reklamsız deneyim ve ekstra özellikler için premium satın alın.</p>
+  <form method="post" action="{{ url_for('payments.checkout') }}">
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">$4.99 ile Satın Al</button>
+  </form>
+</div>
+{% endblock %}
+
+

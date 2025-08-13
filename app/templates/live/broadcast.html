@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Yayıncı{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-4">
+  <div class="bg-white p-4 rounded shadow">
+    <div class="flex items-center justify-between">
+      <div class="font-semibold">Ekran + Mikrofon Yayını</div>
+      <div>
+        Oda: <input id="room" class="border rounded px-2 py-1" value="global" />
+        <select id="micSelect" class="ml-2 border rounded px-2 py-1">
+          <option value="">Mikrofon (varsayılan)</option>
+        </select>
+        <button id="startBtn" class="ml-2 bg-green-600 text-white px-3 py-1 rounded">Ekranı + Mikrofonu Paylaş</button>
+        <button id="stopBtn" class="ml-2 bg-red-600 text-white px-3 py-1 rounded">Durdur</button>
+      </div>
+    </div>
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <video id="localVideo" autoplay playsinline muted class="w-full rounded bg-black"></video>
+      <video id="remoteVideo" autoplay playsinline class="w-full rounded bg-black"></video>
+    </div>
+    <div id="status" class="mt-2 text-sm text-gray-600"></div>
+  </div>
+</div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+<script>
+  window.LIVE_ROLE = 'broadcaster';
+</script>
+{% endblock %}
+
+

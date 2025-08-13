@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-6 rounded shadow">
+  <h2 class="text-2xl font-semibold mb-4">Profil</h2>
+  <div class="flex items-center gap-4 mb-6">
+    {% if current_user.avatar_filename %}
+      <img class="w-16 h-16 rounded-full object-cover" src="{{ url_for('main.uploaded_file', filename=current_user.avatar_filename) }}" alt="avatar">
+    {% else %}
+      <div class="w-16 h-16 rounded-full bg-gray-200"></div>
+    {% endif %}
+    <div>
+      <div class="font-semibold">@{{ current_user.username }}</div>
+      <div class="text-gray-600 text-sm">{{ current_user.bio or 'Bio yok' }}</div>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="mb-4">
+      {{ form.username.label(class_='block text-sm font-medium mb-1') }}
+      {{ form.username(class_='w-full border rounded px-3 py-2') }}
+      {% for e in form.username.errors %}<div class="text-sm text-red-600">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="mb-4">
+      {{ form.bio.label(class_='block text-sm font-medium mb-1') }}
+      {{ form.bio(class_='w-full border rounded px-3 py-2') }}
+      {% for e in form.bio.errors %}<div class="text-sm text-red-600">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="mb-4">
+      <label class="block text-sm font-medium mb-1">Avatar</label>
+      <input type="file" name="avatar" accept="image/*" class="w-full" />
+    </div>
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">{{ form.submit.label.text }}</button>
+  </form>
+ </div>
+
+<div class="max-w-2xl mx-auto bg-white p-6 rounded shadow mt-6">
+  <h3 class="text-xl font-semibold mb-4">Hesap Ayarları</h3>
+  <form method="post" action="{{ url_for('auth.change_email') }}" class="mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <label class="block text-sm font-medium mb-1">E-posta</label>
+    <input type="email" name="email" value="{{ current_user.email }}" class="w-full border rounded px-3 py-2" />
+    <button class="mt-2 bg-blue-600 text-white px-4 py-2 rounded">E-postayı Güncelle</button>
+  </form>
+
+  <form method="post" action="{{ url_for('auth.change_password') }}" class="mb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div>
+        <label class="block text-sm font-medium mb-1">Mevcut şifre</label>
+        <input type="password" name="current_password" class="w-full border rounded px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Yeni şifre</label>
+        <input type="password" name="new_password" class="w-full border rounded px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Yeni şifre (tekrar)</label>
+        <input type="password" name="new_password2" class="w-full border rounded px-3 py-2" />
+      </div>
+    </div>
+    <button class="mt-2 bg-blue-600 text-white px-4 py-2 rounded">Şifreyi Güncelle</button>
+  </form>
+
+  <form method="post" action="{{ url_for('auth.update_settings') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="is_private" value="1" {% if current_user.settings and current_user.settings.is_private %}checked{% endif %} />
+          <span>Hesabı gizle</span>
+        </label>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Tema</label>
+        <select name="theme" class="w-full border rounded px-3 py-2">
+          {% set t = (current_user.settings.theme if current_user.settings else 'system') %}
+          <option value="system" {% if t=='system' %}selected{% endif %}>Sistem</option>
+          <option value="light" {% if t=='light' %}selected{% endif %}>Açık</option>
+          <option value="dark" {% if t=='dark' %}selected{% endif %}>Koyu</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Dil</label>
+        <select name="locale" class="w-full border rounded px-3 py-2">
+          {% set l = (current_user.settings.locale if current_user.settings else 'tr') %}
+          <option value="tr" {% if l=='tr' %}selected{% endif %}>Türkçe</option>
+          <option value="en" {% if l=='en' %}selected{% endif %}>English</option>
+        </select>
+      </div>
+      <div>
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="email_notifications" value="1" {% if current_user.settings and current_user.settings.email_notifications %}checked{% endif %} />
+          <span>E-posta bildirimleri</span>
+        </label>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Kapak görseli</label>
+        <input type="file" name="cover" accept="image/*" />
+        {% if current_user.settings and current_user.settings.cover_filename %}
+          <img class="mt-2 h-24 rounded object-cover" src="{{ url_for('main.uploaded_file', filename=current_user.settings.cover_filename) }}" />
+        {% endif %}
+      </div>
+    </div>
+    <button class="mt-3 bg-blue-600 text-white px-4 py-2 rounded">Ayarları Kaydet</button>
+  </form>
+
+  <form method="post" action="{{ url_for('auth.delete_account') }}" class="mt-6" onsubmit="return confirm('Hesabınızı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button class="border border-red-600 text-red-700 px-4 py-2 rounded">Hesabı Sil</button>
+  </form>
+</div>
+{% endblock %}
+
+

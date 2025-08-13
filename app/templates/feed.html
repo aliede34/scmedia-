@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Akış{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 space-y-6">
+    <div class="bg-white p-4 rounded shadow">
+      <form method="post" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        {{ form.content(class_='w-full border rounded p-3', placeholder=form.content.label.text) }}
+        {% for e in form.content.errors %}<div class="text-sm text-red-600">{{ e }}</div>{% endfor %}
+        <div class="flex items-center justify-between mt-2">
+          <input type="file" name="image" accept="image/*" class="text-sm" />
+          <button class="bg-blue-600 text-white px-4 py-2 rounded">{{ form.submit.label.text }}</button>
+        </div>
+      </form>
+    </div>
+
+    {% for post in posts %}
+      <div class="bg-white p-4 rounded shadow">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            {% if post.author.avatar_filename %}
+              <img class="w-10 h-10 rounded-full object-cover" src="{{ url_for('main.uploaded_file', filename=post.author.avatar_filename) }}" alt="avatar">
+            {% else %}
+              <div class="w-10 h-10 rounded-full bg-gray-200"></div>
+            {% endif %}
+            <div>
+              <a class="font-semibold" href="{{ url_for('main.profile_view', username=post.author.username) }}">@{{ post.author.username }}</a>
+              <span class="text-xs text-gray-500">• {{ post.created_at|time_since }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 whitespace-pre-wrap">{{ post.content|linkify }}</div>
+        {% if post.image_filename %}
+          <img class="mt-3 rounded" src="{{ url_for('main.uploaded_file', filename=post.image_filename) }}" alt="post image" />
+        {% endif %}
+        <div class="mt-3 flex items-center gap-4 text-sm text-gray-600">
+          <form method="post" action="{{ url_for('main.like_post', post_id=post.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button class="hover:text-blue-600">Beğen ({{ post.likes|length }})</button>
+          </form>
+          {% if post.user_id == current_user.id %}
+            <a class="hover:text-blue-600" href="{{ url_for('main.edit_post', post_id=post.id) }}">Düzenle</a>
+            <form method="post" action="{{ url_for('main.delete_post', post_id=post.id) }}" onsubmit="return confirm('Silinsin mi?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="hover:text-red-600">Sil</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="mt-4">
+          <form method="post" action="{{ url_for('main.add_comment', post_id=post.id) }}" class="flex gap-2">
+            {{ comment_form.hidden_tag() }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            {{ comment_form.content(class_='flex-1 border rounded px-3 py-2', placeholder=comment_form.content.label.text) }}
+            <button class="bg-gray-800 text-white px-3 py-2 rounded">{{ comment_form.submit.label.text }}</button>
+          </form>
+          <div class="mt-2 space-y-2">
+            {% for c in post.comments %}
+              <div class="text-sm">
+                <a class="font-medium" href="{{ url_for('main.profile_view', username=c.author.username) }}">@{{ c.author.username }}</a>
+                <span class="text-gray-500">• {{ c.created_at|time_since }}</span>
+                <div>{{ c.content|linkify }}</div>
+                {% if c.user_id == current_user.id %}
+                  <form class="inline" method="post" action="{{ url_for('main.delete_comment', comment_id=c.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button class="text-xs text-red-600">Sil</button>
+                  </form>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center text-gray-600">Henüz gönderi yok.</div>
+    {% endfor %}
+
+    {% if pagination and (pagination.has_prev or pagination.has_next) %}
+      <div class="flex items-center justify-between">
+        {% if pagination.has_prev %}
+          <a class="px-3 py-1 border rounded" href="{{ url_for('main.feed', page=pagination.prev_num) }}">Önceki</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+        <span class="text-sm text-gray-600">Sayfa {{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="px-3 py-1 border rounded" href="{{ url_for('main.feed', page=pagination.next_num) }}">Sonraki</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="space-y-6">
+    <div class="bg-white p-4 rounded shadow">
+      <div class="font-semibold mb-2">Sen</div>
+      <div>@{{ current_user.username }}</div>
+      <div class="text-sm text-gray-600">{{ current_user.bio or 'Bio yok' }}</div>
+    </div>
+
+    <div class="bg-white p-4 rounded shadow">
+      <form method="get" action="{{ url_for('main.search') }}" class="flex gap-2">
+        {{ search_form.q(class_='flex-1 border rounded px-3 py-2', placeholder='Ara: @kullanici, #etiket, metin') }}
+        <button class="bg-blue-600 text-white px-3 py-2 rounded">Ara</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sosyal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Material Icons v3 -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300..700" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <a href="{{ url_for('main.feed') if current_user.is_authenticated else url_for('main.index') }}" class="text-xl font-semibold">FSL</a>
+                <button id="mobileMenuButton" class="md:hidden p-2 rounded hover:bg-gray-100" aria-label="Menü">
+                    <span class="material-icons-outlined">menu</span>
+                </button>
+                <div class="hidden md:flex items-center gap-4" id="desktopMenu">
+                    {% if current_user.is_authenticated %}
+                        <a class="flex items-center gap-1 text-gray-700 hover:text-black" href="{{ url_for('main.feed') }}">
+                            <span class="material-icons-outlined text-base">home</span>
+                            <span>Akış</span>
+                        </a>
+                        <a class="flex items-center gap-1 text-gray-700 hover:text-black" href="{{ url_for('auth.profile') }}">
+                            <span class="material-icons-outlined text-base">account_circle</span>
+                            <span>Profil</span>
+                        </a>
+                        <a class="flex items-center gap-1 text-gray-700 hover:text-black" href="{{ url_for('auth.logout') }}">
+                            <span class="material-icons-outlined text-base">logout</span>
+                            <span>Çıkış</span>
+                        </a>
+                    {% else %}
+                        <a class="flex items-center gap-1 text-gray-700 hover:text-black" href="{{ url_for('auth.login') }}">
+                            <span class="material-icons-outlined text-base">login</span>
+                            <span>Giriş</span>
+                        </a>
+                        <a class="flex items-center gap-1 text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded" href="{{ url_for('auth.register') }}">
+                            <span class="material-icons-outlined text-base">person_add</span>
+                            <span>Kayıt ol</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div id="mobileMenu" class="md:hidden hidden mt-3 border-t border-gray-100 pt-3 space-y-2">
+                {% if current_user.is_authenticated %}
+                    <a class="block px-1 py-1 text-gray-700 hover:text-black" href="{{ url_for('main.feed') }}"><span class="material-icons-outlined align-middle text-base">home</span> <span class="align-middle">Akış</span></a>
+                    <a class="block px-1 py-1 text-gray-700 hover:text-black" href="{{ url_for('auth.profile') }}"><span class="material-icons-outlined align-middle text-base">account_circle</span> <span class="align-middle">Profil</span></a>
+                    <a class="block px-1 py-1 text-gray-700 hover:text-black" href="{{ url_for('auth.logout') }}"><span class="material-icons-outlined align-middle text-base">logout</span> <span class="align-middle">Çıkış</span></a>
+                {% else %}
+                    <a class="block px-1 py-1 text-gray-700 hover:text-black" href="{{ url_for('auth.login') }}"><span class="material-icons-outlined align-middle text-base">login</span> <span class="align-middle">Giriş</span></a>
+                    <a class="inline-flex items-center gap-1 text-white bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded" href="{{ url_for('auth.register') }}">
+                        <span class="material-icons-outlined text-base">person_add</span>
+                        <span>Kayıt ol</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="space-y-2 mb-4">
+                {% for category, message in messages %}
+                    <div class="px-4 py-2 rounded border {{ 'bg-green-50 border-green-200 text-green-800' if category=='success' else '' }} {{ 'bg-yellow-50 border-yellow-200 text-yellow-800' if category=='warning' else '' }} {{ 'bg-red-50 border-red-200 text-red-800' if category=='danger' else '' }} {{ 'bg-blue-50 border-blue-200 text-blue-800' if category=='info' else '' }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
+

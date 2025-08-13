@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}FSL - Sosyal Uygulama{% endblock %}
+{% block content %}
+<div class="text-center mt-16">
+    <h1 class="text-4xl font-bold mb-4">FSL'e Hoşgeldiniz</h1>
+    <p class="text-gray-600 mb-8">Arkadaşlarınızı takip edin, gönderiler paylaşın, yorum yapın.</p>
+    <a href="{{ url_for('auth.register') }}" class="bg-blue-600 text-white px-5 py-2 rounded">Hemen Başla</a>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}İzleyici{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-4">
+  <div class="bg-white p-4 rounded shadow">
+    <div class="flex items-center justify-between">
+      <div class="font-semibold">Yayın İzle</div>
+      <div>
+        Oda: <input id="room" class="border rounded px-2 py-1" value="global" />
+        <button id="joinBtn" class="ml-2 bg-blue-600 text-white px-3 py-1 rounded">Odaya Katıl</button>
+      </div>
+    </div>
+    <div class="mt-4">
+      <video id="remoteVideo" autoplay playsinline class="w-full rounded bg-black"></video>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+<script>
+  window.LIVE_ROLE = 'viewer';
+</script>
+{% endblock %}
+
+

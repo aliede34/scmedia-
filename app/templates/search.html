@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Ara{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <form method="get" class="bg-white p-4 rounded shadow flex gap-2">
+    {{ form.q(class_='flex-1 border rounded px-3 py-2', value=q, placeholder='@kullanici, #etiket veya metin') }}
+    <button class="bg-blue-600 text-white px-4 py-2 rounded">Ara</button>
+  </form>
+
+  {% if users %}
+    <div class="bg-white p-4 rounded shadow">
+      <div class="font-semibold mb-2">Kullanıcılar</div>
+      <div class="space-y-2">
+        {% for u in users %}
+          <a class="block" href="{{ url_for('main.profile_view', username=u.username) }}">@{{ u.username }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if posts %}
+    <div class="bg-white p-4 rounded shadow space-y-4">
+      <div class="font-semibold">Gönderiler</div>
+      {% for p in posts %}
+        <div>
+          <div class="text-sm text-gray-500">@{{ p.author.username }} • {{ p.created_at|time_since }}</div>
+          <div class="whitespace-pre-wrap">{{ p.content|linkify }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+
