@@ -13,6 +13,5 @@ Flask-Caching==2.3.0
 stripe==7.10.0
 sentry-sdk==2.8.0
 gunicorn==21.2.0
-gevent==24.2.1
-gevent-websocket==0.10.1
+eventlet==0.36.1
 
